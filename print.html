@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-e170bb94.js";
+            window.path_to_searchindex_js = "searchindex-ee485e79.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-56f4e97a.js"></script>
@@ -277,6 +277,7 @@ pip install .
 </table>
 </div>
 <p>👉 <strong><a href="kt-kernel/README.html">Full Documentation →</a></strong></p>
+<p><a href="doc/zh/Intel-Hybrid-Inference_zh.html">Intel hybrid inference (experimental, in Chinese)</a>: build and verify MoE prefill with VNNI, XMX and Intel NPU alongside an NVIDIA GPU.</p>
 <hr>
 <h3 id="-sft---fine-tuning-with-llamafactory"><a class="header" href="#-sft---fine-tuning-with-llamafactory">🎓 <a href="doc/en/SFT/KTransformers-Fine-Tuning_Cookbook.html">SFT</a> - Fine-Tuning with LlamaFactory</a></h3>
 <p><strong>Research paper:</strong> <a href="papers/kt-ft">KTransformers-FineTune (KT-FT)</a> · <a href="https://arxiv.org/abs/2612.13730">arXiv:2612.13730</a> · <a href="https://arxiv.org/pdf/2612.13730">PDF</a>.</p>
@@ -331,12 +332,12 @@ CUDA_VISIBLE_DEVICES=0,1,2,3 accelerate launch \
 <p><a href="papers/kt-ft">KTransformers-FineTune (KT-FT)</a> · <a href="https://arxiv.org/abs/2612.13730">arXiv:2612.13730</a> · <a href="papers/kt-ft/CITATION.bib">Full BibTeX</a></p>
 <pre><code class="language-bibtex">@misc{li2026ktft,
       title={KTransformers-FineTune: Beyond Offload with Layout-Aware and Schedule-Optimized Heterogeneous MoE Fine-Tuning},
-      author={Peilin Li and Xingxing Hao and Hongtao Chen and Weiyu Xie and Yaowei Zheng and Bowen Wu and Yujie Yang and Huanming Shen and Qingliang Ou and Boxin Zhang and Jingqi Tang and Ziwei Yuan and Dongdong Kuang and Zhangchi Feng and Jiaheng Dai and Qianrui Yang and Jianwei Dong and Shaoyuan Chen and Jiahao Wang and Yaochen Han and Yuening Zhu and Jiaqi Liao and Xianglin Chen and Zhiyuan Ai and Yongwei Wu and Mingxing Zhang},
+      author={Peilin Li and Xingxing Hao and Hongbo Kang and Hongtao Chen and Weiyu Xie and Yujie Yang and Bowen Wu and Yaowei Zheng and Huanming Shen and Qingliang Ou and Boxin Zhang and Jingqi Tang and Ziwei Yuan and Jianwei Dong and Jiaheng Dai and Dongdong Kuang and Zhangchi Feng and Qianrui Yang and Shaoyuan Chen and Jiahao Wang and Yaochen Han and Yuening Zhu and Jiaqi Liao and Xianglin Chen and Zhiyuan Ai and Yongwei Wu and Mingxing Zhang},
       year={2026},
-      eprint={2612.13730},
+      eprint={2612.13730v2},
       archivePrefix={arXiv},
       primaryClass={cs.DC},
-      url={https://arxiv.org/abs/2612.13730},
+      url={https://arxiv.org/abs/2612.13730v2},
 }
 </code></pre>
 <h2 id="-contributors--team"><a class="header" href="#-contributors--team">👥 Contributors &amp; Team</a></h2>
@@ -530,6 +531,20 @@ python -c "import kt_kernel"
 <hr>
 <h3 id="option-2-install-from-source-for-local-use-or-custom-builds"><a class="header" href="#option-2-install-from-source-for-local-use-or-custom-builds">Option 2: Install from Source (For Local Use or Custom Builds)</a></h3>
 <p>Build from source for local installation or when you need AMD (BLIS), ARM (KML), or custom CUDA versions.</p>
+<p>On Linux AArch64 with SVE BF16 and the Ascend toolkit, build the MXFP4 routed-expert training extension with:</p>
+<pre><code class="language-bash">CPUINFER_USE_ASCEND_NPU=1 CPUINFER_ARM_SFT=1 CPUINFER_ARM_SFT_NATIVE_GEMM256=1 pip install .
+</code></pre>
+<p>Use <code>kt_expert_weight_format="mxfp4"</code> with the native checkpoint and a writable
+<code>kt_non_expert_weight_path</code>. For the DeepSeek V4.1 text model, set
+<code>kt_shared_experts_on_cpu=True</code> to compute the shared experts on the host as well.</p>
+<p>Set <code>kt_tp_enabled=True</code> and <code>kt_threadpool_count=2</code> to split the CPU expert
+matrices across two NUMA worker pools. For checkpoints that exceed the memory
+of the worker nodes, launch with <code>numactl --interleave=&lt;nodes&gt;</code> to distribute
+allocations over the selected memory nodes while retaining worker CPU affinity.</p>
+<p>For BF16 expert training on a Linux AArch64 Ascend host with NEON, run this
+from the <code>kt-kernel</code> directory after installing the build prerequisites:</p>
+<pre><code class="language-bash">CPUINFER_USE_ASCEND_NPU=1 CPUINFER_ARM_SFT=1 CPUINFER_ARM_SFT_NEON=1 pip install .
+</code></pre>
 <h4 id="prerequisites"><a class="header" href="#prerequisites">Prerequisites</a></h4>
 <p>First, initialize git submodules and create a conda environment:</p>
 <pre><code class="language-bash">git submodule update --init --recursive
